@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagnóstico Rápido: O Sistema Contra a Procrastinação</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'fundo-escuro': '#0C1821', /* Fundo do Body - Azul quase preto */
+                        'fundo-card': '#1A2832', /* Fundo dos cards - Tom ligeiramente mais claro */
+                        'texto-claro': '#FFFFFF', /* Texto principal - Branco puro */
+                        'texto-secundario': '#CBD5E1', /* Texto auxiliar - Cinza claro */
+                        'destaque': '#0f766e', /* Teal - Cor de ação e progresso */
+                        'urgencia': '#FF5733', /* Laranja/Vermelho para Cronômetro e Alerta */
+                        'destaque-hover': '#0d635c',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos customizados para a UX do quiz */
+        body {
+            background-color: #0C1821;
+            font-family: 'Inter', sans-serif;
+            color: #FFFFFF; /* Texto principal em branco */
+        }
+        .quiz-card {
+            background-color: #1A2832; /* Cor mais clara para o card */
+            box-shadow: 0 10px 30px rgba(15, 118, 110, 0.2); 
+            min-height: 550px;
+        }
+        .progress-bar {
+            height: 8px;
+            background-color: #2D3748;
+            border-radius: 9999px;
+        }
+        .progress-bar-fill {
+            background-color: #0f766e;
+            transition: width 0.3s ease-in-out;
+            border-radius: 9999px;
+        }
+        .answer-btn {
+            transition: all 0.2s;
+            border: 2px solid transparent;
+            background-color: #2C3E50; /* Fundo dos botões de resposta */
+            color: #FFFFFF;
+        }
+        .answer-btn:hover {
+            border-color: rgba(15, 118, 110, 0.5);
+        }
+        .answer-btn.active {
+            border-color: #0f766e;
+            background-color: rgba(15, 118, 110, 0.2);
+        }
+        .btn-acao {
+             background-color: #0f766e;
+             color: #0C1821;
+             transition: background-color 0.2s;
+        }
+        .btn-acao:hover {
+            background-color: #0d635c;
+        }
+        /* Estilo para imagem de fundo/card */
+        .image-card {
+            object-fit: cover;
+            width: 100%;
+            max-height: 200px;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-xl rounded-xl p-6 md:p-10 quiz-card flex flex-col justify-between">
+
+        <header class="mb-6">
+            <h1 class="text-2xl font-black text-urgencia mb-2 text-center">SENTE O PESO DA CULPA? SEU DIAGNÓSTICO DE INÉRCIA REVELADO!</h1>
+            <div class="mt-4 progress-bar">
+                <div id="progress-fill" class="progress-bar-fill h-full" style="width: 0%;"></div>
+            </div>
+            <p id="step-info" class="text-texto-secundario text-sm mt-2 text-center"></p>
+        </header>
+
+        <div id="quiz-steps" class="flex-grow flex flex-col justify-center text-left">
+            
+            <div data-step="1" class="quiz-step text-center">
+                <img src="https://images.pexels.com/photos/3771060/pexels-photo-3771060.jpeg?auto=compress&cs=tinysrgb&dpr=2&w=600&h=300" onerror="this.onerror=null;this.src='https://placehold.co/600x300/1e293b/FFFFFF?text=Ansiedade+Culpa+Bloqueio';" alt="Pessoa com a mão na cabeça, paralisada diante do trabalho" class="rounded-lg mb-6 image-card">
+                <p class="text-2xl font-black text-texto-claro mb-4">BASTA! O Ciclo Vicioso da Ansiedade e Culpa Termina AQUI.</p>
+                <p class="text-texto-secundario">Você sabe o que precisa ser feito, mas o medo, o estresse ou a sobrecarga te paralisam. Em 90 segundos, vamos quebrar este muro e te dar o mapa para a <strong>liberdade</strong>.</p>
+                <button data-next="2" class="btn-start btn-acao w-full p-3 rounded-lg font-bold mt-8 uppercase">COMEÇAR DIAGNÓSTICO</button>
+            </div>
+
+            <div data-step="2" data-type="question" class="quiz-step hidden">
+                <p class="text-xl font-semibold text-texto-claro mb-4">1/6. Qual é a <strong>EMOÇÃO</strong> que te FAZ ADIAR tudo?</p>
+                <img src="https://images.pexels.com/photos/3796593/pexels-photo-3796593.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=240" onerror="this.onerror=null;this.src='https://placehold.co/600x300/1e293b/FFFFFF?text=Três+Opções+Conflito';" alt="Mulher pensativa com sobrecarga visual, simbolizando as emoções" class="rounded-lg mb-6 image-card h-48">
+                <div class="space-y-3">
+                    <button data-answer="Ansioso" class="answer-btn w-full p-3 rounded-lg text-left">
+                        <strong class="text-destaque">A:</strong> Medo e Ansiedade (de falhar ou de não ser bom o suficiente).
+                    </button>
+                    <button data-answer="Perfeccionista" class="answer-btn w-full p-3 rounded-lg text-left">
+                        <strong class="text-destaque">B:</strong> Exigência (Precisa que seja perfeito, então não começa).
+                    </button>
+                    <button data-answer="Sobrecarga" class="answer-btn w-full p-3 rounded-lg text-left">
+                        <strong class="text-destaque">C:</strong> Desorientação (Tantas coisas para fazer que você faz nada).
+                    </button>
+                </div>
+            </div>
+
+            <div data-step="3" data-type="question" class="quiz-step hidden">
+                <p class="text-xl font-semibold text-texto-claro mb-4">2/6. O que mais te <strong>DESTRÓI</strong> no final de um dia de inércia?</p>
+                <img src="https://images.pexels.com/photos/4090518/pexels-photo-4090518.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=240" onerror="this.onerror=null;this.src='https://placehold.co/600x300/1e293b/FFFFFF?text=Pessoa+Exausta+Relógio';" alt="Pessoa exausta, apoiando a cabeça na mesa" class="rounded-lg mb-6 image-card h-48">
+                <div class="space-y-3">
+                    <button data-answer="Culpa" class="answer-btn w-full p-3 rounded-lg text-left">
+                        <strong class="text-destaque">A:</strong> A <strong>CULPA</strong> excruciante de ter desperdiçado mais um dia. Isso acaba com minha autoestima.
+                    </button>
+                    <button data-answer="Estresse" class="answer-btn w-full p-3 rounded-lg text-left">
+                        <strong class="text-destaque">B:</strong> O <strong>ESTRESSE</strong> e a certeza de que amanhã a pressão será o <strong>DOBRO</strong>. Estou sempre correndo atrás.
+                    </button>
+                    <button data-answer="Desmotivado" class="answer-btn w-full p-3 rounded-lg text-left">
+                        <strong class="text-destaque">C:</strong> Descrença de que as coisas vão mudar. Não acredito mais que serei capaz.
+                    </button>
+                </div>
+            </div>
+
+            <div data-step="4" data-type="question" class="quiz-step hidden">
+                <p class="text-xl font-semibold text-texto-claro mb-4">3/6. Olhe para o Futuro: Se você resolvesse isso em 30 dias, o que você ganharia de volta?</p>
+                <img src="https://images.pexels.com/photos/3771120/pexels-photo-3771120.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=240" onerror="this.onerror=null;this.src='https://placehold.co/600x300/1e293b/FFFFFF?text=Liberdade+e+Paz+Mental';" alt="Pessoa sorrindo, desfrutando de tempo livre ao ar livre" class="rounded-lg mb-6 image-card h-48">
+                <div class="space-y-3">
+                    <button data-answer="Liberdade" class="answer-btn w-full p-3 rounded-lg text-left">
+                        <strong class="text-destaque">A:</strong> Tempo livre REAL, sem culpa, para família e hobbies. <strong>Paz mental.</strong>
+                    </button>
+                    <button data-answer="Progresso" class="answer-btn w-full p-3 rounded-lg text-left">
+                        <strong class="text-destaque">B:</strong> Progresso visível (e financeiro) em projetos grandes. <strong>Sair da estagnação.</strong>
+                    </button>
+                    <button data-answer="Disciplina" class="answer-btn w-full p-3 rounded-lg text-left">
+                        <strong class="text-destaque">C:</strong> A chance de provar a si mesmo que você é capaz de ter disciplina.
+                    </button>
+                </div>
+            </div>
+
+            <div data-step="5" data-type="question" class="quiz-step hidden">
+                <p class="text-xl font-semibold text-texto-claro mb-4">4/6. Seu maior desafio é...?</p>
+                <img src="https://images.pexels.com/photos/1036066/pexels-photo-1036066.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=240" onerror="this.onerror=null;this.src='https://placehold.co/600x300/1e293b/FFFFFF?text=Caminho+Complicado+Recaída';" alt="Caminho difícil ou labirinto, simbolizando o desafio" class="rounded-lg mb-6 image-card h-48">
+                <div class="space-y-3">
+                    <button data-answer="Início" class="answer-btn w-full p-3 rounded-lg text-left">
+                        <strong class="text-destaque">A:</strong> O Ponto de Partida. A fricção para apertar o botão 'Start' é gigantesca.
+                    </button>
+                    <button data-answer="Manutenção" class="answer-btn w-full p-3 rounded-lg text-left">
+                        <strong class="text-destaque">B:</strong> A Consistência. Eu começo bem, mas perco o ritmo e tenho <strong>recaídas rápidas</strong>.
+                    </button>
+                    <button data-answer="Priorizacao" class="answer-btn w-full p-3 rounded-lg text-left">
+                        <strong class="text-destaque">C:</strong> Priorização. Não sei qual tarefa é a mais importante ou urgente.
+                    </button>
+                </div>
+            </div>
+
+            <div data-step="6" data-type="question" class="quiz-step hidden">
+                <p class="text-xl font-semibold text-texto-claro mb-4">5/6. Você se sente mais produtivo quando está...</p>
+                <img src="https://images.pexels.com/photos/392018/pexels-photo-392018.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=240" onerror="this.onerror=null;this.src='https://placehold.co/600x300/1e293b/FFFFFF?text=Detalhe+vs+Ação';" alt="Pessoa detalhando o trabalho versus agindo" class="rounded-lg mb-6 image-card h-48">
+                <div class="space-y-3">
+                    <button data-answer="Perfeccionista" class="answer-btn w-full p-3 rounded-lg text-left">
+                        <strong class="text-destaque">A:</strong> Pesquisando, detalhando ou planejando <strong>exaustivamente</strong> antes de começar.
+                    </button>
+                    <button data-answer="Ansioso" class="answer-btn w-full p-3 rounded-lg text-left">
+                        <strong class="text-destaque">B:</strong> Sob pressão. Só consigo agir no último minuto (mas odeio isso).
+                    </button>
+                    <button data-answer="Sobrecarga" class="answer-btn w-full p-3 rounded-lg text-left">
+                        <strong class="text-destaque">C:</strong> Fazendo várias tarefas pequenas ao mesmo tempo, mas sem focar no que é grande.
+                    </button>
+                </div>
+            </div>
+
+            <div data-step="7" data-type="question" class="quiz-step hidden">
+                <p class="text-xl font-semibold text-texto-claro mb-4">6/6. Último Compromisso: Você está 100% comprometido em usar a ÚNICA solução que funciona para o seu perfil AGORA?</p>
+                <img src="https://images.pexels.com/photos/3183150/pexels-photo-3183150.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=240" onerror="this.onerror=null;this.src='https://placehold.co/600x300/1e293b/FFFFFF?text=Aperte+o+Botão+AGORA';" alt="Pessoas apertando as mãos em sinal de comprometimento" class="rounded-lg mb-6 image-card h-48">
+                <div class="space-y-3">
+                    <button data-answer="Comprometido" class="answer-btn w-full p-3 rounded-lg text-left">
+                        <strong class="text-destaque">A:</strong> SIM! Eu exijo ver meu diagnóstico e a solução.
+                    </button>
+                    <button data-answer="Curioso" class="answer-btn w-full p-3 rounded-lg text-left">
+                        <strong class="text-destaque">B:</strong> Sim, mas preciso que o sistema seja realmente simples e me dê resultados rápidos.
+                    </button>
+                    <button data-answer="Desmotivado" class="answer-btn w-full p-3 rounded-lg text-left">
+                        <strong class="text-destaque">C:</strong> Eu quero, mas não sei se consigo cumprir o plano.
+                    </button>
+                </div>
+            </div>
+            
+            <div data-step="8" class="quiz-step hidden text-center">
+                <div class="flex flex-col items-center justify-center h-full min-h-[300px]">
+                    <svg class="animate-spin h-16 w-16 text-urgencia" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <p class="mt-6 text-2xl font-black text-texto-claro">PROCESSANDO SEU DIAGNÓSTICO EXCLUSIVO...</p>
+                    <p class="text-lg text-urgencia mt-2">ALERTA! Estamos identificando o seu GATILHO mais fraco. Não feche!</p>
+                </div>
+            </div>
+            
+            <div data-step="9" class="quiz-step hidden text-left">
+                <p class="text-3xl font-black text-destaque mb-4 text-center">RELATÓRIO DE DESEMPENHO</p>
+                <p class="text-lg text-texto-secundario text-center mb-6">Sua pontuação revela as áreas que estão sabotando sua produtividade:</p>
+                
+                <div id="scorecard-chart" class="space-y-4">
+                    </div>
+
+                <button data-next="10" class="btn-continue btn-acao w-full p-3 rounded-lg font-bold mt-8 uppercase">CONTINUAR PARA O PLANO DE AÇÃO</button>
+            </div>
+
+            <div data-step="10" class="quiz-step hidden text-center">
+                <p class="text-3xl font-black text-urgencia mb-4">ESTE É O SEU ALERTA FINAL.</p>
+                <img src="https://images.pexels.com/photos/1036808/pexels-photo-1036808.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=240" onerror="this.onerror=null;this.src='https://placehold.co/600x300/1e293b/FFFFFF?text=Alerta+Risco+de+Perda';" alt="Sinal de Alerta de Perigo" class="rounded-lg mb-6 image-card h-48">
+                
+                <div id="alert-content" class="bg-urgencia/20 p-6 rounded-lg border border-urgencia/50 mb-6">
+                    </div>
+                
+                <p class="text-texto-claro text-xl font-semibold mt-4">
+                    Você não está travado por falta de tempo. Você está travado por falta de um <strong>Sistema</strong> que resolva seu gatilho.
+                </p>
+                <button data-next="11" class="btn-continue btn-acao w-full p-3 rounded-lg font-bold mt-6 uppercase bg-urgencia hover:bg-red-600">VER OFERTA RELÂMPAGO (AGORA OU NUNCA)</button>
+            </div>
+
+
+            <div data-step="11" class="quiz-step hidden text-left">
+                <p class="text-2xl font-bold text-texto-claro mb-2 text-center">💣 SUA CHANCE DE DESTRAVAR COMEÇA AQUI!</p>
+                
+                <div class="bg-urgencia/50 p-4 rounded-xl border border-urgencia/50 mb-8 text-center">
+                    <p class="text-xl text-texto-claro font-bold mb-2">Seu acesso ao sistema exclusivo expira em:</p>
+                    <div id="countdown" class="flex justify-center items-center gap-x-3 text-texto-claro font-black">
+                        <span id="minutes" class="text-5xl text-urgencia">10</span>
+                        <span class="text-5xl text-urgencia">:</span>
+                        <span id="seconds" class="text-5xl text-urgencia">00</span>
+                    </div>
+                    <p class="text-sm text-texto-secundario mt-2">Se você sair desta página, o preço voltará para R$ 119,90.</p>
+                </div>
+
+                <div class="text-center my-8 bg-destaque/10 p-6 rounded-lg border border-destaque">
+                    <p class="text-lg text-texto-claro font-bold">VALOR SEM DESCONTO: R$ 119,90</p>
+                    <p class="text-5xl font-black text-destaque my-2">75% OFF</p>
+                    <p class="text-xl text-texto-claro font-bold">Seu Preço Exclusivo Agora:</p>
+                    <p class="text-6xl font-black text-urgencia mt-2">R$ 29,90</p>
+                </div>
+                
+                <a href="https://pay.hotmart.com/W102507055Q" target="_blank" rel="noopener noreferrer" id="buy-button" class="w-full inline-block btn-acao p-5 rounded-lg shadow-lg shadow-urgencia/30 text-center uppercase font-black text-2xl bg-urgencia hover:bg-red-600">
+                    COMPRAR O SISTEMA COMPLETO AGORA!
+                </a>
+
+                <p class="text-center text-sm text-texto-secundario mt-4">Garantia Incondicional de 7 Dias. Risco Zero.</p>
+            </div>
+            
+            <div data-step="12" class="quiz-step hidden text-center">
+                <p class="text-3xl font-black text-destaque mb-4">PARABÊNS! Você Agiu.</p>
+                <p class="text-xl text-texto-claro">Seu acesso está sendo processado. A partir de agora, a inércia não será mais uma opção.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Objeto para armazenar as respostas do usuário e o perfil dominante
+        let userAnswers = {};
+        let currentStep = 1;
+        const totalQuizQuestions = 6; // Número de perguntas que alimentam o progresso
+        const totalQuizSteps = 11; // Número total de cartões antes do fim (11 é o último CTA)
+        const countdownDuration = 10 * 60 * 1000; // 10 minutos em milissegundos
+
+        // Mapeamento dos perfis e lógica de pontuação
+        const profileMap = {
+            'Ansioso': {
+                profile: 'Ansioso',
+                gatilho: 'Medo e Ansiedade',
+                microaction: "Foque na Ação: Use o Pomodoro de 15/5 minutos para criar momentum sem pressão. O medo diminui com a ação."
+            },
+            'Perfeccionista': {
+                profile: 'Perfeccionista',
+                gatilho: 'Padrão Inalcançável',
+                microaction: "Regra: Pequeno > Perfeito: Reduza a tarefa ao mínimo (ex: escrever apenas o título). O seu foco é terminar, não polir."
+            },
+            'Sobrecarga': {
+                profile: 'Sobrecarregado',
+                gatilho: 'Paralisia por Excesso',
+                microaction: "Matriz de Eisenhower: Defina UMA única Tarefa 'Urgente & Importante' (Caixa A) para 50 minutos. O resto vai para B ou C."
+            },
+            'Desmotivado': { // Usado como fallback e para influenciar o Score
+                profile: 'Desmotivado',
+                gatilho: 'Descrença e Falta de Propósito',
+                microaction: "Sistemas Vencem Metas (Vol. 3): Foque no Micro-Compromisso de 2 Minutos para reconectar seu cérebro à vitória rápida."
+            }
+        };
+        
+        // Inicialização dos scores para os 4 eixos principais
+        let scores = {
+            'AcaoInicial': 0, 
+            'Consistencia': 0, 
+            'Mindset': 0,
+            'Dominante': 'Ansioso' // Variável para armazenar o perfil com maior pontuação
+        };
+        
+        const pontuacoes = {
+            'Ansioso': 0,
+            'Perfeccionista': 0,
+            'Sobrecarga': 0,
+            'Desmotivado': 0 
+        };
+
+        // Elementos DOM
+        const quizStepsContainer = document.getElementById('quiz-steps');
+        const progressFill = document.getElementById('progress-fill');
+        const stepInfoEl = document.getElementById('step-info');
+        const scorecardChartEl = document.getElementById('scorecard-chart');
+        const alertContentEl = document.getElementById('alert-content');
+
+        const countdownEl = {
+            minutes: document.getElementById('minutes'),
+            seconds: document.getElementById('seconds'),
+        };
+        const buyButton = document.getElementById('buy-button');
+
+
+        // --- Funções de Fluxo e Lógica de Negócio ---
+        
+        function updateProfileScores(answer) {
+             // Pontuações para as 3 categorias principais e Desmotivado (Causa Raiz)
+             switch(answer) {
+                case 'Ansioso':
+                    pontuacoes.Ansioso += 1;
+                    scores.Mindset -= 10;
+                    break;
+                case 'Perfeccionista':
+                    pontuacoes.Perfeccionista += 1;
+                    scores.AcaoInicial -= 10;
+                    break;
+                case 'Sobrecarga':
+                    pontuacoes.Sobrecarga += 1;
+                    scores.Consistencia -= 10;
+                    break;
+                case 'Desmotivado':
+                    pontuacoes.Desmotivado += 1;
+                    scores.Mindset -= 15;
+                    scores.Consistencia -= 5;
+                    break;
+                case 'Culpa': 
+                    pontuacoes.Ansioso += 0.5; // A culpa alimenta a ansiedade
+                    scores.Mindset -= 5;
+                    break;
+                case 'Estresse':
+                    pontuacoes.Sobrecarga += 0.5; // Estresse de correr atrás
+                    break;
+                case 'Início':
+                    scores.AcaoInicial = 25; // Define score baixo, precisa de Vol. 2
+                    break;
+                case 'Manutenção':
+                    scores.Consistencia = 25; // Define score baixo, precisa de Vol. 3
+                    break;
+                case 'Priorizacao':
+                    pontuacoes.Sobrecarga += 1;
+                    break;
+             }
+        }
+        
+        function calculateFinalScores() {
+             // 1. Determina o perfil dominante com base nas pontuações (maior contagem)
+            let maxScore = -1;
+            let finalProfile = 'Ansioso';
+
+            for (const profile in pontuacoes) {
+                if (pontuacoes[profile] > maxScore) {
+                    maxScore = pontuacoes[profile];
+                    finalProfile = profile;
+                }
+            }
+            
+            scores.Dominante = finalProfile;
+
+            // 2. Ajusta Scorecard Inicial (Base: 70%, Penalidade: Pontuação do perfil dominante)
+            scores.AcaoInicial = Math.min(70 + (Math.random() * 15), 85) - (pontuacoes.Perfeccionista * 15) - (pontuacoes.Ansioso * 10);
+            scores.Consistencia = Math.min(70 + (Math.random() * 15), 85) - (pontuacoes.Sobrecarga * 15) - (pontuacoes.Ansioso * 5);
+            scores.Mindset = Math.min(70 + (Math.random() * 15), 85) - (pontuacoes.Ansioso * 15) - (pontuacoes.Desmotivado * 15);
+            
+            // Garante que o score dominante (o problema) seja o mais baixo
+            if (finalProfile === 'Ansioso') scores.Mindset = Math.min(scores.Mindset, 35);
+            if (finalProfile === 'Perfeccionista') scores.AcaoInicial = Math.min(scores.AcaoInicial, 35);
+            if (finalProfile === 'Sobrecarga') scores.Consistencia = Math.min(scores.Consistencia, 35);
+            if (finalProfile === 'Desmotivado') scores.Mindset = Math.min(scores.Mindset, scores.Consistencia, 30);
+            
+            // Garante que não sejam scores negativos e arredonda
+            for (let key in scores) {
+                if (key !== 'Dominante') {
+                    scores[key] = Math.max(15, Math.round(scores[key]));
+                }
+            }
+        }
+
+        function updateProgress() {
+            const answeredQuestions = Object.keys(userAnswers).length;
+            const currentQuestionNumber = currentStep > 7 ? totalQuizQuestions : currentStep - 1;
+            
+            const percentage = (currentQuestionNumber / totalQuizQuestions) * 100;
+            progressFill.style.width = `${percentage}%`;
+            stepInfoEl.textContent = `Progresso: ${currentQuestionNumber}/${totalQuizQuestions} Perguntas`;
+        }
+
+        function displayScorecard() {
+            // Desenha as barras do scorecard
+            scorecardChartEl.innerHTML = `
+                ${createBar('Ação Inicial (Vol. 2)', scores.AcaoInicial)}
+                ${createBar('Consistência (Vol. 3)', scores.Consistencia)}
+                ${createBar('Mindset/Gatilho (Vol. 1)', scores.Mindset)}
+            `;
+            
+            // Prepara o alerta agressivo para o Cartão 10
+            const resultData = profileMap[scores.Dominante] || profileMap['Desmotivado']; 
+
+            alertContentEl.innerHTML = `
+                <p class="font-bold text-lg text-texto-claro">Seu perfil dominante é: <strong>${resultData.profile}</strong></p>
+                <p class="text-texto-secundario mt-2">Sua pontuação mais baixa (<strong>${getLowestScoreName()}</strong>) está em <strong>${getLowestScoreValue()}%</strong>. O problema não é o <em>que</em> fazer, é o <em>como</em>.</p>
+                <p class="mt-4 text-urgencia font-bold">A solução é cirúrgica e está a 1 clique.</p>
+            `;
+            
+            // Transiciona para o Cartão de Scorecard
+            nextStep(9, null);
+        }
+        
+        function createBar(label, value) {
+            const color = value < 40 ? '#FF5733' : (value < 65 ? '#FFC300' : '#0f766e');
+            return `
+                <div class="mb-3">
+                    <p class="text-sm font-semibold text-texto-claro flex justify-between">
+                        <span>${label}</span>
+                        <span style="color: ${color};">${value}%</span>
+                    </p>
+                    <div class="h-2 bg-gray-700 rounded-full">
+                        <div class="h-full rounded-full" style="width: ${value}%; background-color: ${color}; transition: width 1s ease-out;"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getLowestScoreName() {
+            let lowestScore = Infinity;
+            let lowestName = 'Ação Inicial';
+            
+            if (scores.AcaoInicial < lowestScore) { lowestScore = scores.AcaoInicial; lowestName = 'Ação Inicial'; }
+            if (scores.Consistencia < lowestScore) { lowestScore = scores.Consistencia; lowestName = 'Consistência'; }
+            if (scores.Mindset < lowestScore) { lowestScore = scores.Mindset; lowestName = 'Mindset/Gatilho'; }
+            
+            return lowestName;
+        }
+        
+        function getLowestScoreValue() {
+            let lowestScore = Infinity;
+            
+            if (scores.AcaoInicial < lowestScore) lowestScore = scores.AcaoInicial;
+            if (scores.Consistencia < lowestScore) lowestScore = scores.Consistencia;
+            if (scores.Mindset < lowestScore) lowestScore = scores.Mindset;
+            
+            return lowestScore;
+        }
+
+
+        function nextStep(step, answer) {
+            const currentStepEl = document.querySelector(`.quiz-step[data-step="${step}"]`);
+            
+            // Armazena a resposta, se for uma pergunta
+            if (currentStepEl && currentStepEl.getAttribute('data-type') === 'question') {
+                 userAnswers[`q${step - 1}Answer`] = answer;
+                 updateProfileScores(answer);
+            }
+            
+            currentStepEl.classList.add('hidden');
+            currentStep++;
+
+            if (currentStep === 8) {
+                // Tela de Loading antes do Scorecard
+                const loadingStep = document.querySelector(`.quiz-step[data-step="8"]`);
+                loadingStep.classList.remove('hidden');
+                
+                // Calcula scores em background
+                calculateFinalScores();
+                
+                // Simula o carregamento e avança para o Scorecard
+                setTimeout(() => {
+                    loadingStep.classList.add('hidden');
+                    displayScorecard(); // Avança para o Scorecard (step 9)
+                }, 2000); 
+                return;
+            } 
+            
+            // Navegação para o próximo cartão
+            const nextStepEl = document.querySelector(`.quiz-step[data-step="${currentStep}"]`);
+            if (nextStepEl) {
+                // Se for o Cartão 11 (Oferta), inicia o cronômetro
+                if (currentStep === 11) {
+                     startCountdown();
+                }
+                nextStepEl.classList.remove('hidden');
+                updateProgress();
+            }
+        }
+        
+        function startCountdown() {
+            const minutesEl = document.getElementById('minutes');
+            const secondsEl = document.getElementById('seconds');
+            const buyButton = document.getElementById('buy-button');
+
+            if (!minutesEl || !secondsEl) { return; }
+            
+            let endTime = localStorage.getItem('countdownEndTime_quiz');
+
+            if (!endTime || new Date().getTime() > parseInt(endTime)) {
+                endTime = new Date().getTime() + countdownDuration;
+                localStorage.setItem('countdownEndTime_quiz', endTime);
+            }
+
+            const countDownDate = parseInt(endTime);
+
+            const interval = setInterval(() => {
+                const now = new Date().getTime();
+                const distance = countDownDate - now;
+
+                if (distance < 0) {
+                    clearInterval(interval);
+                    localStorage.removeItem('countdownEndTime_quiz');
+                    document.getElementById("countdown").innerHTML = "<div class='text-2xl font-bold text-urgencia'>OFERTA EXPIRADA. Preço cheio: R$ 119,90</div>";
+                    if (buyButton) {
+                        buyButton.textContent = 'OFERTA EXPIRADA';
+                        buyButton.classList.add('bg-gray-600', 'cursor-not-allowed');
+                        buyButton.classList.remove('bg-urgencia', 'hover:bg-red-600');
+                        buyButton.href = '#'; // Remove o link
+                    }
+                    return;
+                }
+                
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                
+                minutesEl.textContent = minutes.toString().padStart(2, '0');
+                secondsEl.textContent = seconds.toString().padStart(2, '0');
+
+            }, 1000);
+        }
+
+        // --- Inicialização ---
+        
+        // Event Listeners para os botões de AÇÃO (Start e Continue)
+        document.querySelectorAll('.btn-start, .btn-continue').forEach(button => {
+            button.addEventListener('click', (e) => {
+                nextStep(currentStep, null);
+            });
+        });
+        
+        // Event Listeners para os botões de RESPOSTA (Quiz)
+        document.querySelectorAll('.quiz-step[data-type="question"] .answer-btn').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const answer = e.currentTarget.getAttribute('data-answer');
+                const step = parseInt(e.currentTarget.closest('.quiz-step').getAttribute('data-step'));
+                
+                document.querySelectorAll(`.quiz-step[data-step="${step}"] .answer-btn`).forEach(btn => {
+                     btn.classList.remove('active');
+                });
+                e.currentTarget.classList.add('active');
+
+                setTimeout(() => {
+                    nextStep(step, answer);
+                }, 200); 
+            });
+        });
+        
+        updateProgress();
+
+    </script>
+</body>
+</html>
